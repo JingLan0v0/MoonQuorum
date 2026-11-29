@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.10 — 2026-11-29
+
+- Reuse filtered migration witnesses across stages.
+
 ## 0.3.9 — 2026-11-29
 
 - Prove strict-majority self-intersection without rebuilding a pair.

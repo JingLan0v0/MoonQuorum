@@ -238,7 +238,7 @@ pub fn check_migration(
     policy
   })
   let active_by_stage = validate_stages(stages, policy_ids, voters)
-  let cache : Map[Int32, Intersection] = Map([])
+  let cache : Map[Int32, PolicyConflict?] = Map([])
   let capacity_cache : Map[UInt32, Array[PolicyCapacity?]] = Map([])
   let mut first_failed = None
   let mut steps = 0
@@ -252,7 +252,7 @@ pub fn check_migration(
         let b = active[j]
         let (left, right) = if a <= b { (a, b) } else { (b, a) }
         let key = left * policies.length() + right
-        let result = match cache.get(key) {
+        let conflict = match cache.get(key) {
           Some(saved) => saved
           None => {
             let policy = policies[left]
@@ -278,19 +278,30 @@ pub fn check_migration(
               None => Intersecting
             }
             steps += cost
-            cache[key] = result
-            result
+            let stored = match result {
+              Intersecting => None
+              Disjoint(l, r) =>
+                Some({
+                  left_policy: policies[left].id,
+                  right_policy: policies[right].id,
+                  left_witness: l.filter(id => {
+                    policies[left].weights.contains(id)
+                  }),
+                  right_witness: r.filter(id => {
+                    policies[right].weights.contains(id)
+                  }),
+                })
+            }
+            cache[key] = stored
+            stored
           }
         }
-        match result {
-          Intersecting => ()
-          Disjoint(l, r) =>
-            conflicts.push({
-              left_policy: policies[left].id,
-              right_policy: policies[right].id,
-              left_witness: l.filter(id => policies[left].weights.contains(id)),
-              right_witness: r.filter(id => policies[right].weights.contains(id)),
-            })
+        if conflict is Some(saved) {
+          conflicts.push({
+            ..saved,
+            left_witness: saved.left_witness.copy(),
+            right_witness: saved.right_witness.copy(),
+          })
         }
       }
     }

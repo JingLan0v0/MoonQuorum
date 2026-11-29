@@ -19,7 +19,9 @@ test "a bridge conflict blocks a migration whose endpoints intersect" {
   assert_eq(conflict.left_witness, ["a"])
   assert_eq(conflict.right_witness, ["b"])
   conflict.left_witness.clear()
+  conflict.right_witness.clear()
   assert_eq(r.stages[2].conflicts[0].left_witness, ["a"])
+  assert_eq(r.stages[2].conflicts[0].right_witness, ["b"])
 }
 
 ///|
