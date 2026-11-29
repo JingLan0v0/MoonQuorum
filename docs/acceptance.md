@@ -1,5 +1,22 @@
 # Acceptance evidence — 2026-11-25
 
+## Mooncakes 0.3.8 — 2026-11-29
+
+Release source: `e3b07a9bf4df5f0edea919eb4548e528072e91e2`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46270926594) passed on Windows
+and Ubuntu for that commit. All 62 archive files matched the committed
+source. Full Debug, Release and PowerShell checks passed after clean extraction.
+
+All 8 repeated-outage plans produced byte-identical reports. Each fixture plan uses 8 capacity calculations in place of 1024. The median time of 13 alternating local batch runs was 208.0 ms before and 200.7 ms after.
+
+Mooncakes preflight returned 202 Accepted and publication returned 200 OK.
+The [public version](https://mooncakes.io/docs/JingLan0v0/quorum@0.3.8) returned HTTP 200. The [public ZIP](https://download.mooncakes.io/user/JingLan0v0/quorum/0.3.8.zip)
+matches the publisher archive and registry SHA-256 `d85a54b2f815711c9af2538e0bec1334dd4b122b94753a59cb1cf5a23f0358e4`.
+Registry publication timestamp: 2026-11-29T14:08:01.903285+00:00.
+
+An anonymous consumer installed the exact version from a fresh cache.
+All 62 files matched the public ZIP byte for byte. Both Debug and
+Release passed. The consumer verified reordered outage sets and the highest voter slot.
+
 ## Mooncakes 0.3.7 — 2026-11-29
 
 Release source: `03adbb705f3ab306d9dd69688116db1d042b855f`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46270022165) passed on Windows

@@ -1,3 +1,8 @@
+# MoonQuorum 0.3.8 published — 2026-11-29
+
+Published from `e3b07a9bf4df5f0edea919eb4548e528072e91e2`. All 8 repeated-outage plans produced byte-identical reports. Each fixture plan uses 8 capacity calculations in place of 1024. The median time of 13 alternating local batch runs was 208.0 ms before and 200.7 ms after.
+See [acceptance](acceptance.md) for the public download and install checks.
+
 # MoonQuorum 0.3.7 published — 2026-11-29
 
 Published from `03adbb705f3ab306d9dd69688116db1d042b855f`. All 100,000 reused-pair checks agreed with the old build. Nine alternating local runs measured median batch times of 120.7 ms before and 114.1 ms after.
