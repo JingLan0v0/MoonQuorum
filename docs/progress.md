@@ -1,3 +1,8 @@
+# MoonQuorum 0.3.7 published — 2026-11-29
+
+Published from `03adbb705f3ab306d9dd69688116db1d042b855f`. All 100,000 reused-pair checks agreed with the old build. Nine alternating local runs measured median batch times of 120.7 ms before and 114.1 ms after.
+See [acceptance](acceptance.md) for the public download and install checks.
+
 # MoonQuorum 0.3.6 published — 2026-11-28
 
 Published from `05f188a73590c14b56435b7c1f6e1ae3b0c8ff75`. The 50,000-query local outage benchmark returned the same totals. Across nine alternating runs the median batch time was 151.4 ms before and 134.8 ms after. The validated membership index is private.

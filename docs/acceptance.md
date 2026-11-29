@@ -1,5 +1,22 @@
 # Acceptance evidence — 2026-11-25
 
+## Mooncakes 0.3.7 — 2026-11-29
+
+Release source: `03adbb705f3ab306d9dd69688116db1d042b855f`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46270022165) passed on Windows
+and Ubuntu for that commit. All 62 archive files matched the committed
+source. Full Debug, Release and PowerShell checks passed after clean extraction.
+
+All 100,000 reused-pair checks agreed with the old build. Nine alternating local runs measured median batch times of 120.7 ms before and 114.1 ms after.
+
+Mooncakes preflight returned 202 Accepted and publication returned 200 OK.
+The [public version](https://mooncakes.io/docs/JingLan0v0/quorum@0.3.7) returned HTTP 200. The [public ZIP](https://download.mooncakes.io/user/JingLan0v0/quorum/0.3.7.zip)
+matches the publisher archive and registry SHA-256 `1c78663bff1afd936c7a13ef14e00ab7080314732d2ecb7cd8285cbe546a8c80`.
+Registry publication timestamp: 2026-11-29T13:57:33.261906+00:00.
+
+An anonymous consumer installed the exact version from a fresh cache.
+All 62 files matched the public ZIP byte for byte. Both Debug and
+Release passed. The consumer verified both the cached intersection proof and a disjoint witness.
+
 ## Mooncakes 0.3.6 — 2026-11-28
 
 Release source: `05f188a73590c14b56435b7c1f6e1ae3b0c8ff75`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46118847477)
