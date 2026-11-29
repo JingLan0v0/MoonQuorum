@@ -90,11 +90,15 @@ fn index_policy(spec : PolicySpec) -> IndexedPolicy raise QuorumError {
   if spec.voters.length() < 1 || spec.voters.length() > 32 {
     raise QuorumError("limit_exceeded", "require 1..32 voters per policy")
   }
-  let unique : Map[String, Bool] = Map([])
   let weights : Map[String, Int32] = Map([])
   let mut total = 0
   for voter in spec.voters {
-    take_unique(unique, voter.id, "voter")
+    if !valid_id(voter.id) || weights.contains(voter.id) {
+      raise QuorumError(
+        "invalid_input",
+        "invalid or duplicate voter id: " + voter.id,
+      )
+    }
     if voter.weight < 1 || voter.weight > 1000 {
       raise QuorumError("invalid_input", "voter weights must be in 1..1000")
     }
@@ -139,7 +143,7 @@ fn policy_comparison(
 ///|
 priv struct IndexedStage {
   active : Array[Int32]
-  outage_masks : Array[Int64]
+  outage_masks : Array[UInt32]
 }
 
 ///|
@@ -173,14 +177,21 @@ fn validate_stages(
       if outage.unavailable.length() > 32 {
         raise QuorumError("limit_exceeded", "at most 32 unavailable voter ids")
       }
-      let unavailable : Map[String, Bool] = Map([])
-      let mut mask = 0L
+      let mut mask = 0U
       for id in outage.unavailable {
-        take_unique(unavailable, id, "unavailable voter")
-        guard voters.get(id) is Some(slot) else {
+        if voters.get(id) is Some(slot) {
+          let bit = 1U << slot
+          if (mask & bit) == 0U {
+            mask = mask | bit
+            continue
+          }
+        } else if valid_id(id) {
           raise QuorumError("invalid_input", "unknown unavailable voter: " + id)
         }
-        mask = mask | (1L << slot)
+        raise QuorumError(
+          "invalid_input",
+          "invalid or duplicate unavailable voter id: " + id,
+        )
       }
       mask
     })
@@ -228,7 +239,7 @@ pub fn check_migration(
   })
   let active_by_stage = validate_stages(stages, policy_ids, voters)
   let cache : Map[Int32, Intersection] = Map([])
-  let capacity_cache : Map[(Int32, Int64), PolicyCapacity] = Map([])
+  let capacity_cache : Map[UInt32, Array[PolicyCapacity?]] = Map([])
   let mut first_failed = None
   let mut steps = 0
   let reports = stages.mapi((stage_index, stage) => {
@@ -273,9 +284,16 @@ pub fn check_migration(
     let mut failed = !conflicts.is_empty()
     let outages = stage.outages.mapi((outage_index, outage) => {
       let mask = indexed.outage_masks[outage_index]
+      let cached = match capacity_cache.get(mask) {
+        Some(saved) => saved
+        None => {
+          let empty = Array::make(policies.length(), None)
+          capacity_cache[mask] = empty
+          empty
+        }
+      }
       let capacities = active.map(index => {
-        let key = (index, mask)
-        let capacity = match capacity_cache.get(key) {
+        let capacity = match cached[index] {
           Some(saved) => saved
           None => {
             let p = policies[index]
@@ -289,7 +307,7 @@ pub fn check_migration(
               threshold: p.threshold,
               shortfall: (p.threshold - remaining).max(0),
             }
-            capacity_cache[key] = value
+            cached[index] = Some(value)
             value
           }
         }
