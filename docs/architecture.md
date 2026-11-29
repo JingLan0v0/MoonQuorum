@@ -32,6 +32,8 @@ If positive left weights share a greatest common divisor, the solver stores
 only multiples of that unit below the saturated threshold. It rounds the
 threshold up in those units, preserving membership, the order of updates and
 ties. The charged table stays in the original weight units.
+The disjoint weight bound and weight unit are computed at construction and
+reused for every intersection check on the validated pair.
 Default 200000 covers all valid model sizes. All budget state is local to one
 check; exhaustion leaves the reusable validated Pair unchanged. All weight sums
 are <=4096, costs use sentinel4097, masks use at most32 of64 bits.

@@ -17,6 +17,8 @@ pub struct Pair {
   priv validated_members : Array[Member]
   priv members_by_id : Map[String, Member]
   priv left_total : Int32
+  priv disjoint_limit : Int32
+  priv left_unit : Int32
   left_threshold : Int32
   right_threshold : Int32
   right_total : Int32
@@ -58,6 +60,7 @@ pub fn pair(
   let members_by_id : Map[String, Member] = Map([])
   let mut left = 0
   let mut right = 0
+  let mut disjoint_limit = 0
   for m in members {
     if !valid_id(m.id) || members_by_id.contains(m.id) {
       raise QuorumError("invalid_input", "invalid or duplicate member id")
@@ -71,6 +74,7 @@ pub fn pair(
     }
     left += m.left_weight
     right += m.right_weight
+    disjoint_limit += m.left_weight.max(m.right_weight)
   }
   if left > 4096 || right > 4096 {
     raise QuorumError("limit_exceeded", "each total weight must be <=4096")
@@ -88,6 +92,8 @@ pub fn pair(
     validated_members: members.copy(),
     members_by_id,
     left_total: left,
+    disjoint_limit,
+    left_unit: left_weight_unit(members),
     left_threshold,
     right_threshold,
     right_total: right,
@@ -185,9 +191,9 @@ pub fn availability(
 }
 
 ///|
-fn left_weight_unit(p : Pair) -> Int32 {
+fn left_weight_unit(members : Array[Member]) -> Int32 {
   let mut unit = 0
-  for voter in p.validated_members {
+  for voter in members {
     let mut weight = voter.left_weight
     while weight != 0 {
       let remainder = unit % weight
@@ -217,15 +223,11 @@ pub fn check_intersection(
     )
   }
   // A disjoint assignment can count each voter's weight on only one side.
-  let mut disjoint_limit = 0
-  for voter in p.validated_members {
-    disjoint_limit += voter.left_weight.max(voter.right_weight)
-  }
-  if p.left_threshold + p.right_threshold > disjoint_limit {
+  if p.left_threshold + p.right_threshold > p.disjoint_limit {
     return Intersecting
   }
   // All reachable unsaturated totals are multiples of this unit.
-  let unit = left_weight_unit(p)
+  let unit = p.left_unit
   let q = (p.left_threshold - 1) / unit + 1
   let cost = Array::make(q + 1, 4097)
   let masks : Array[Int64] = Array::make(q + 1, 0L)
@@ -272,7 +274,7 @@ pub fn check_intersection(
 
 ///|
 pub fn version() -> String {
-  "0.3.6"
+  "0.3.7"
 }
 
 ///|

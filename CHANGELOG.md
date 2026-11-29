@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7 — 2026-11-29
+
+- Cache validated quorum bounds for repeated intersection checks.
+
 ## 0.3.6 — 2026-11-28
 
 - Reuse validated membership and total weights for outage capacity queries.
