@@ -76,3 +76,7 @@ Protocol safety, network communication and rollback execution require separate
 evidence.
 
 See [resource limits](resource-limits.md) and [algorithm](architecture.md).
+
+Outside the pair solver, migration analysis reuses capacity calculations for
+the same policy and unavailable voter set within one request. Outage names
+and report order come from the original stage declarations.

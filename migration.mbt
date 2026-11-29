@@ -137,11 +137,17 @@ fn policy_comparison(
 }
 
 ///|
+priv struct IndexedStage {
+  active : Array[Int32]
+  outage_masks : Array[Int64]
+}
+
+///|
 fn validate_stages(
   stages : Array[MigrationStage],
   policy_ids : Map[String, Int32],
-  voters : Map[String, Bool],
-) -> Array[Array[Int32]] raise QuorumError {
+  voters : Map[String, Int32],
+) -> Array[IndexedStage] raise QuorumError {
   let stage_ids : Map[String, Bool] = Map([])
   stages.map(stage => {
     take_unique(stage_ids, stage.id, "stage")
@@ -162,20 +168,23 @@ fn validate_stages(
       index
     })
     let outage_ids : Map[String, Bool] = Map([])
-    for outage in stage.outages {
+    let outage_masks = stage.outages.map(outage => {
       take_unique(outage_ids, outage.id, "outage")
       if outage.unavailable.length() > 32 {
         raise QuorumError("limit_exceeded", "at most 32 unavailable voter ids")
       }
       let unavailable : Map[String, Bool] = Map([])
+      let mut mask = 0L
       for id in outage.unavailable {
         take_unique(unavailable, id, "unavailable voter")
-        if !voters.contains(id) {
+        guard voters.get(id) is Some(slot) else {
           raise QuorumError("invalid_input", "unknown unavailable voter: " + id)
         }
+        mask = mask | (1L << slot)
       }
-    }
-    active
+      mask
+    })
+    { active, outage_masks, }
   })
 }
 
@@ -200,13 +209,15 @@ pub fn check_migration(
   }
   let policy_names : Map[String, Bool] = Map([])
   let policy_ids : Map[String, Int32] = Map([])
-  let voters : Map[String, Bool] = Map([])
+  let voters : Map[String, Int32] = Map([])
   let policies = specs.mapi((index, spec) => {
     take_unique(policy_names, spec.id, "policy")
     policy_ids[spec.id] = index
     let policy = index_policy(spec)
     for voter in policy.voters {
-      voters[voter.id] = true
+      if !voters.contains(voter.id) {
+        voters[voter.id] = voters.length()
+      }
     }
     if voters.length() > 32 {
       raise QuorumError(
@@ -217,10 +228,12 @@ pub fn check_migration(
   })
   let active_by_stage = validate_stages(stages, policy_ids, voters)
   let cache : Map[Int32, Intersection] = Map([])
+  let capacity_cache : Map[(Int32, Int64), PolicyCapacity] = Map([])
   let mut first_failed = None
   let mut steps = 0
   let reports = stages.mapi((stage_index, stage) => {
-    let active = active_by_stage[stage_index]
+    let indexed = active_by_stage[stage_index]
+    let active = indexed.active
     let conflicts : Array[PolicyConflict] = []
     for i = 0; i < active.length(); i = i + 1 {
       for j = i; j < active.length(); j = j + 1 {
@@ -258,22 +271,32 @@ pub fn check_migration(
       }
     }
     let mut failed = !conflicts.is_empty()
-    let outages = stage.outages.map(outage => {
+    let outages = stage.outages.mapi((outage_index, outage) => {
+      let mask = indexed.outage_masks[outage_index]
       let capacities = active.map(index => {
-        let p = policies[index]
-        let mut remaining = p.total
-        for id in outage.unavailable {
-          remaining -= p.weights.get(id).unwrap_or(0)
+        let key = (index, mask)
+        let capacity = match capacity_cache.get(key) {
+          Some(saved) => saved
+          None => {
+            let p = policies[index]
+            let mut remaining = p.total
+            for id in outage.unavailable {
+              remaining -= p.weights.get(id).unwrap_or(0)
+            }
+            let value : PolicyCapacity = {
+              policy: p.id,
+              remaining,
+              threshold: p.threshold,
+              shortfall: (p.threshold - remaining).max(0),
+            }
+            capacity_cache[key] = value
+            value
+          }
         }
-        let shortfall = if remaining < p.threshold {
-          p.threshold - remaining
-        } else {
-          0
-        }
-        if shortfall > 0 {
+        if capacity.shortfall > 0 {
           failed = true
         }
-        { policy: p.id, remaining, threshold: p.threshold, shortfall, }
+        capacity
       })
       { scenario: outage.id, capacities, }
     })

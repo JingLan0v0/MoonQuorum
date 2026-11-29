@@ -117,3 +117,34 @@ test "migration conflict lists only voters in each policy" {
   assert_eq(conflict.left_witness, ["a"])
   assert_eq(conflict.right_witness, ["c"])
 }
+
+///|
+test "equivalent outages reuse capacities across names and voter order" {
+  let specs : Array[@quorum.PolicySpec] = [
+    {
+      id: "p",
+      voters: Array::makei(32, i => { id: "n" + i.to_string(), weight: 1, }),
+      threshold: 31,
+    },
+  ]
+  let report = @quorum.check_migration(specs, [
+    {
+      id: "first",
+      active: ["p"],
+      outages: [{ id: "one", unavailable: ["n0", "n31"], }],
+    },
+    {
+      id: "next",
+      active: ["p"],
+      outages: [
+        { id: "reordered", unavailable: ["n31", "n0"], },
+        { id: "empty", unavailable: [], },
+      ],
+    },
+  ])
+  assert_eq(report.first_failed_stage, Some("first"))
+  assert_eq(report.stages[0].outages[0].capacities[0].remaining, 30)
+  assert_eq(report.stages[1].outages[0].scenario, "reordered")
+  assert_eq(report.stages[1].outages[0].capacities[0].shortfall, 1)
+  assert_eq(report.stages[1].outages[1].capacities[0].remaining, 32)
+}

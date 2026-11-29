@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.8 — 2026-11-29
+
+- Reuse capacities for repeated migration outages.
+
 ## 0.3.7 — 2026-11-29
 
 - Cache validated quorum bounds for repeated intersection checks.
