@@ -148,3 +148,25 @@ test "equivalent outages reuse capacities across names and voter order" {
   assert_eq(report.stages[1].outages[0].capacities[0].shortfall, 1)
   assert_eq(report.stages[1].outages[1].capacities[0].remaining, 32)
 }
+
+///|
+test "strict majority self-pair proves intersection with the same work charge" {
+  let p : @quorum.PolicySpec = {
+    id: "p",
+    voters: [{ id: "a", weight: 2, }, { id: "b", weight: 1, }],
+    threshold: 2,
+  }
+  let stages : Array[@quorum.MigrationStage] = [
+    { id: "first", active: ["p"], outages: [], },
+    { id: "second", active: ["p"], outages: [], },
+  ]
+  let r = @quorum.check_migration([p], stages, max_steps=6)
+  assert_eq(r.work_steps, 6)
+  assert_eq(r.pair_checks, 1)
+  assert_eq(r.first_failed_stage, None)
+  try @quorum.check_migration([p], stages, max_steps=5) |> ignore catch {
+    @quorum.QuorumError(code, _) => assert_eq(code, "limit_exceeded")
+  } noraise {
+    _ => fail("expected full work charge to apply")
+  }
+}

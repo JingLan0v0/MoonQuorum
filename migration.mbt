@@ -255,15 +255,28 @@ pub fn check_migration(
         let result = match cache.get(key) {
           Some(saved) => saved
           None => {
-            let comparison = policy_comparison(policies[left], policies[right])
-            let cost = comparison.validated_members.length() *
-              (comparison.left_threshold + 1)
+            let policy = policies[left]
+            let comparison = if left == right &&
+              policy.threshold * 2 > policy.total {
+              None
+            } else {
+              Some(policy_comparison(policy, policies[right]))
+            }
+            let member_count = match comparison {
+              Some(pair) => pair.validated_members.length()
+              None => policy.voters.length()
+            }
+            let cost = member_count * (policy.threshold + 1)
             if cost > max_steps - steps {
               raise QuorumError(
                 "limit_exceeded", "migration work budget exhausted; no migration conclusion",
               )
             }
-            let result = check_intersection(comparison, max_steps=cost)
+            let result = match comparison {
+              Some(pair) => check_intersection(pair, max_steps=cost)
+              // Two disjoint quorums in one policy cannot exceed its total weight.
+              None => Intersecting
+            }
             steps += cost
             cache[key] = result
             result

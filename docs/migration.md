@@ -80,3 +80,7 @@ See [resource limits](resource-limits.md) and [algorithm](architecture.md).
 Outside the pair solver, migration analysis reuses capacity calculations for
 the same policy and unavailable voter set within one request. Outage names
 and report order come from the original stage declarations.
+
+A policy whose threshold exceeds half its total weight intersects itself.
+The checker proves this without building a two-policy model. Each such
+comparison still consumes its original charge in the shared work budget.

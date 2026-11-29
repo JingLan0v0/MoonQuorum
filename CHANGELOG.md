@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.9 — 2026-11-29
+
+- Prove strict-majority self-intersection without rebuilding a pair.
+
 ## 0.3.8 — 2026-11-29
 
 - Reuse capacities for repeated migration outages.
