@@ -1,3 +1,9 @@
+# MoonQuorum 0.3.11 published — 2026-11-30
+
+Published from `6d5f4a726e5f6235c5172c97ba68e64ae0610a96`. Each of the 1000 16-stage migration plans retained the same stage count, outcome, pair-check count and work budget. The nine-run local batch medians were 298.4 ms before and 286.1 ms after.
+Public ZIP and installation were independently verified on 2026-11-30.
+See [acceptance](acceptance.md) for details.
+
 # MoonQuorum 0.3.10 published — 2026-11-29
 
 Published from `ba774d218351c65309fdcedf8ba8b2382e98a69f`. The 8 16-stage reports were byte-identical. Each fixture plan reduced witness filters from 896 to 56. Median measured whole-CLI batch times were 174.4 ms before and 179.5 ms after.
