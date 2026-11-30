@@ -163,12 +163,25 @@ fn validate_stages(
     if stage.outages.length() > 8 {
       raise QuorumError("limit_exceeded", "at most 8 outage cases per stage")
     }
-    let active_ids : Map[String, Bool] = Map([])
+    // Policy indices fit in eight bits, and every indexed id is already valid.
+    let mut active_mask = 0U
     let active = stage.active.map(id => {
-      take_unique(active_ids, id, "active policy")
       guard policy_ids.get(id) is Some(index) else {
-        raise QuorumError("invalid_input", "unknown active policy: " + id)
+        let message = if valid_id(id) {
+          "unknown active policy: "
+        } else {
+          "invalid or duplicate active policy id: "
+        }
+        raise QuorumError("invalid_input", message + id)
       }
+      let bit = 1U << index
+      if (active_mask & bit) != 0U {
+        raise QuorumError(
+          "invalid_input",
+          "invalid or duplicate active policy id: " + id,
+        )
+      }
+      active_mask = active_mask | bit
       index
     })
     let outage_ids : Map[String, Bool] = Map([])

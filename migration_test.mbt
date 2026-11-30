@@ -172,3 +172,30 @@ test "strict majority self-pair proves intersection with the same work charge" {
     _ => fail("expected full work charge to apply")
   }
 }
+
+///|
+test "active policy validation preserves duplicate, unknown and invalid diagnostics" {
+  let policies : Array[@quorum.PolicySpec] = Array::makei(8, i => {
+    id: "p" + i.to_string(),
+    voters: [{ id: "a", weight: 1, }],
+    threshold: 1,
+  })
+  for
+    (active, expected) in [
+      (["p7", "p0", "p7"], "invalid or duplicate active policy id: p7"),
+      (["p7", "missing"], "unknown active policy: missing"),
+      (["p7", ""], "invalid or duplicate active policy id: "),
+    ] {
+    let stages : Array[@quorum.MigrationStage] = [
+      { id: "rollout", active, outages: [], },
+    ]
+    try @quorum.check_migration(policies, stages) |> ignore catch {
+      @quorum.QuorumError(code, message) => {
+        assert_eq(code, "invalid_input")
+        assert_eq(message, expected)
+      }
+    } noraise {
+      _ => fail("expected active policy validation to reject the stage")
+    }
+  }
+}

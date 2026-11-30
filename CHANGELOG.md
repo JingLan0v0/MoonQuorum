@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.12 — 2026-11-30
+
+- Validate active policies with a bit mask instead of a per-stage map.
+
 ## 0.3.11 — 2026-11-30
 
 - Use a direct table for bounded migration pair lookups.

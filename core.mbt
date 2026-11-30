@@ -274,7 +274,7 @@ pub fn check_intersection(
 
 ///|
 pub fn version() -> String {
-  "0.3.11"
+  "0.3.12"
 }
 
 ///|
