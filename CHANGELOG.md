@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.13 — 2026-11-30
+
+- Reuse member slots to validate outage selections without a temporary map.
+
 ## 0.3.12 — 2026-11-30
 
 - Validate active policies with a bit mask instead of a per-stage map.

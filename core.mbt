@@ -15,7 +15,7 @@ pub struct Pair {
   // Retained as a detached view for callers that read the legacy field.
   members : Array[Member]
   priv validated_members : Array[Member]
-  priv members_by_id : Map[String, Member]
+  priv member_indices : Map[String, Int32]
   priv left_total : Int32
   priv disjoint_limit : Int32
   priv left_unit : Int32
@@ -57,15 +57,15 @@ pub fn pair(
   if members.length() < 1 || members.length() > 32 {
     raise QuorumError("limit_exceeded", "require 1..32 members")
   }
-  let members_by_id : Map[String, Member] = Map([])
+  let member_indices : Map[String, Int32] = Map([])
   let mut left = 0
   let mut right = 0
   let mut disjoint_limit = 0
-  for m in members {
-    if !valid_id(m.id) || members_by_id.contains(m.id) {
+  for index, m in members {
+    if !valid_id(m.id) || member_indices.contains(m.id) {
       raise QuorumError("invalid_input", "invalid or duplicate member id")
     }
-    members_by_id[m.id] = m
+    member_indices[m.id] = index
     if m.left_weight < 0 ||
       m.left_weight > 1000 ||
       m.right_weight < 0 ||
@@ -90,7 +90,7 @@ pub fn pair(
   {
     members: members.copy(),
     validated_members: members.copy(),
-    members_by_id,
+    member_indices,
     left_total: left,
     disjoint_limit,
     left_unit: left_weight_unit(members),
@@ -113,20 +113,20 @@ fn selected_weight(
   if names.length() > p.validated_members.length() {
     raise QuorumError("invalid_input", "too many member ids")
   }
-  if names.is_empty() {
-    return (0, 0)
-  }
-  let seen : Map[String, Bool] = Map([])
+  // The validated member array has at most 32 entries.
+  let mut seen = 0U
   let mut left = 0
   let mut right = 0
   for name in names {
-    if seen.contains(name) {
-      raise QuorumError("invalid_input", "duplicate member id")
-    }
-    seen[name] = true
-    guard p.members_by_id.get(name) is Some(m) else {
+    guard p.member_indices.get(name) is Some(index) else {
       raise QuorumError("invalid_input", "unknown member: " + name)
     }
+    let bit = 1U << index
+    if (seen & bit) != 0U {
+      raise QuorumError("invalid_input", "duplicate member id")
+    }
+    seen = seen | bit
+    let m = p.validated_members[index]
     left += m.left_weight
     right += m.right_weight
   }
@@ -274,7 +274,7 @@ pub fn check_intersection(
 
 ///|
 pub fn version() -> String {
-  "0.3.12"
+  "0.3.13"
 }
 
 ///|

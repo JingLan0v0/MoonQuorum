@@ -312,3 +312,27 @@ test "outage index stays tied to the validated weights across repeated queries" 
   assert_eq(@quorum.availability(p, ["v31"]), (62, 93, true, true))
   assert_eq(@quorum.availability(p, unavailable), (32, 48, false, true))
 }
+
+///|
+test "outage selection distinguishes slots zero and thirty-one" {
+  let p = @quorum.pair(
+    Array::makei(32, i => voter("v" + i.to_string(), 1, 2)),
+    30,
+    60,
+  )
+  assert_eq(@quorum.availability(p, ["v31", "v0"]), (30, 60, true, true))
+  for
+    (ids, expected) in [
+      (["v31", "v0", "v31"], "duplicate member id"),
+      (["v31", "missing", "v31"], "unknown member: missing"),
+    ] {
+    try @quorum.availability(p, ids) |> ignore catch {
+      @quorum.QuorumError(code, message) => {
+        assert_eq(code, "invalid_input")
+        assert_eq(message, expected)
+      }
+    } noraise {
+      _ => fail("expected invalid outage member selection")
+    }
+  }
+}

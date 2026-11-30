@@ -1,6 +1,6 @@
 name = "JingLan0v0/quorum"
 
-version = "0.3.12"
+version = "0.3.13"
 
 repository = "https://github.com/JingLan0v0/MoonQuorum"
 
