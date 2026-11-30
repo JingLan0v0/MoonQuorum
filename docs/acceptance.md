@@ -1,5 +1,21 @@
 # Acceptance evidence — 2026-11-25
 
+## Mooncakes 0.3.12 — 2026-11-30
+
+Release source: `d92667177c59cfc8bd4d498de16ccf8d8b0b3845`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46411314355) passed
+on Windows and Ubuntu for this exact commit. The release archive was compared
+to the committed source and passed both build modes and PowerShell smoke after
+clean extraction. Each of the 1000 16-stage migration plans retained the same stage count, outcome, pair-check count and work budget. The nine-run local batch medians were 287.2 ms before and 290.7 ms after.
+
+Mooncakes preflight returned 202 Accepted and publication returned 200 OK.
+The [public version](https://mooncakes.io/docs/JingLan0v0/quorum@0.3.12) returned HTTP 200, and the [public ZIP](https://download.mooncakes.io/user/JingLan0v0/quorum/0.3.12.zip)
+matched the local publisher archive and registry SHA-256 `dd941cbea005a8dd5e8742ed9da0fcafbb186be9a2f00fa7dc100c485ba79954`.
+Registry timestamp: 2026-11-30T11:41:16.329330+00:00.
+
+On 2026-11-30, an independent project installed the exact package using a new
+anonymous registry cache. All 62 installed files matched the public
+ZIP byte for byte. Both Debug and Release passed. The installed regression verified active policy ordering, duplicate diagnostics, exact work accounting and independent witness arrays.
+
 ## Mooncakes 0.3.11 — 2026-11-30
 
 Release source: `6d5f4a726e5f6235c5172c97ba68e64ae0610a96`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46410140445) passed
