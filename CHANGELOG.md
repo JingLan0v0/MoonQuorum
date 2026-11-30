@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.11 — 2026-11-30
+
+- Use a direct table for bounded migration pair lookups.
+
 ## 0.3.10 — 2026-11-29
 
 - Reuse filtered migration witnesses across stages.

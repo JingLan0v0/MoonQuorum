@@ -85,5 +85,6 @@ A policy whose threshold exceeds half its total weight intersects itself.
 The checker proves this without building a two-policy model. Each such
 comparison still consumes its original charge in the shared work budget.
 
+The checker indexes at most eight policies in a direct table of pair results.
 Repeated conflicting pairs reuse their filtered witness during analysis.
 Each stage receives its own left and right witness arrays for callers to edit.

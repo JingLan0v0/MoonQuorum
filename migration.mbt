@@ -238,7 +238,12 @@ pub fn check_migration(
     policy
   })
   let active_by_stage = validate_stages(stages, policy_ids, voters)
-  let cache : Map[Int32, PolicyConflict?] = Map([])
+  let policy_count = policies.length()
+  let cache : Array[PolicyConflict??] = Array::make(
+    policy_count * policy_count,
+    None,
+  )
+  let mut pair_checks = 0
   let capacity_cache : Map[UInt32, Array[PolicyCapacity?]] = Map([])
   let mut first_failed = None
   let mut steps = 0
@@ -251,8 +256,8 @@ pub fn check_migration(
         let a = active[i]
         let b = active[j]
         let (left, right) = if a <= b { (a, b) } else { (b, a) }
-        let key = left * policies.length() + right
-        let conflict = match cache.get(key) {
+        let key = left * policy_count + right
+        let conflict = match cache[key] {
           Some(saved) => saved
           None => {
             let policy = policies[left]
@@ -292,7 +297,8 @@ pub fn check_migration(
                   }),
                 })
             }
-            cache[key] = stored
+            cache[key] = Some(stored)
+            pair_checks += 1
             stored
           }
         }
@@ -350,7 +356,7 @@ pub fn check_migration(
   {
     first_failed_stage: first_failed,
     stages: reports,
-    pair_checks: cache.length(),
+    pair_checks,
     work_steps: steps,
   }
 }
