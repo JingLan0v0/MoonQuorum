@@ -1,5 +1,21 @@
 # Acceptance evidence — 2026-11-25
 
+## Mooncakes 0.3.10 — 2026-11-29
+
+Release source: `ba774d218351c65309fdcedf8ba8b2382e98a69f`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46272673276) passed
+on Windows and Ubuntu for this exact commit. The release archive was compared
+to the committed source and passed both build modes and PowerShell smoke after
+clean extraction. The 8 16-stage reports were byte-identical. Each fixture plan reduced witness filters from 896 to 56. Median measured whole-CLI batch times were 174.4 ms before and 179.5 ms after.
+
+Mooncakes preflight returned 202 Accepted and publication returned 200 OK.
+The [public version](https://mooncakes.io/docs/JingLan0v0/quorum@0.3.10) returned HTTP 200, and the [public ZIP](https://download.mooncakes.io/user/JingLan0v0/quorum/0.3.10.zip)
+matched the local publisher archive and registry SHA-256 `e50166aaabdec0b7c200c3a5414f05f0806d8d59c7c106d54a1171a5d99dbfee`.
+Registry timestamp: 2026-11-29T14:27:55.543568+00:00.
+
+On 2026-11-30, an independent project installed the exact package using a new
+anonymous registry cache. All 62 installed files matched the public
+ZIP byte for byte. Both Debug and Release passed. The installed regression verified that editing both witness arrays in one stage preserves the next stage.
+
 ## Mooncakes 0.3.9 — 2026-11-29
 
 Release source: `059990a31f3f9bbbeaa9d596c6e5f60c58592490`. [GitHub Actions](https://github.com/JingLan0v0/MoonQuorum/actions/runs/46271545189) passed on Windows

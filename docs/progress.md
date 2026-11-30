@@ -1,3 +1,9 @@
+# MoonQuorum 0.3.10 published — 2026-11-29
+
+Published from `ba774d218351c65309fdcedf8ba8b2382e98a69f`. The 8 16-stage reports were byte-identical. Each fixture plan reduced witness filters from 896 to 56. Median measured whole-CLI batch times were 174.4 ms before and 179.5 ms after.
+Public ZIP and installation were independently verified on 2026-11-30.
+See [acceptance](acceptance.md) for details.
+
 # MoonQuorum 0.3.9 published — 2026-11-29
 
 Published from `059990a31f3f9bbbeaa9d596c6e5f60c58592490`. All 2,000 repeated migration checks agreed on intersection, pair count and work charge. Each fixture skips construction of 8 strict-majority self-comparisons. Median local batch time was 260.9 ms before and 189.9 ms after.
