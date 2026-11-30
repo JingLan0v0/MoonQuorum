@@ -1,3 +1,9 @@
+# MoonQuorum 0.3.13 published — 2026-11-30
+
+Published from `5cc6f66cadf7b05b7d743bdf4290dd59a390a3d1`. All 50,000 repeated 16-member outage queries agreed with the prior release on remaining weight and availability. Nine-run local batch medians were 177.4 ms before and 120.5 ms after.
+Public ZIP and installation were independently verified on 2026-11-30.
+See [acceptance](acceptance.md) for details.
+
 # MoonQuorum 0.3.12 published — 2026-11-30
 
 Published from `d92667177c59cfc8bd4d498de16ccf8d8b0b3845`. Each of the 1000 16-stage migration plans retained the same stage count, outcome, pair-check count and work budget. The nine-run local batch medians were 287.2 ms before and 290.7 ms after.
